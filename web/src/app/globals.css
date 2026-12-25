@@ -1,0 +1,218 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Palette Dark Premium (validée dans le cahier des charges)
+   ------------------------------------------------------------------ */
+@theme {
+  --color-nuit: #09090b;
+  --color-surface: #18181d;
+  --color-surface-haute: #222229;
+  --color-blanc: #f5f5f7;
+  --color-violet: #8b5cf6;
+  /* Violet plus profond pour les fonds de bouton : texte blanc lisible (contraste AA) */
+  --color-violet-fort: #7c3aed;
+  --color-cyan: #22d3ee;
+  --color-gris: #a3a3a3;
+  --color-ligne: rgb(245 245 247 / 0.09);
+
+  --ease-sortie: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Titres : la même famille, en version condensée et serrée */
+@utility type-display {
+  font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  font-variation-settings: "wdth" 75, "opsz" 96;
+  font-weight: 760;
+  letter-spacing: -0.022em;
+  line-height: 0.9;
+}
+
+@utility site-container {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 640px) {
+    padding-inline: 1.5rem;
+  }
+  @media (width >= 1024px) {
+    padding-inline: 2.5rem;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Forme "ticket" : deux encoches à la jonction image / talon
+   ------------------------------------------------------------------ */
+@utility ticket-top {
+  --notch: 11px;
+  -webkit-mask:
+    radial-gradient(circle at 0 100%, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 100%, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) 100% 0 / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle at 0 100%, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 100%, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) 100% 0 / 51% 100% no-repeat;
+}
+
+@utility ticket-stub {
+  --notch: 11px;
+  position: relative;
+  -webkit-mask:
+    radial-gradient(circle at 0 0, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 0, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) 100% 0 / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle at 0 0, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 0, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) 100% 0 / 51% 100% no-repeat;
+
+  /* Ligne de perforation */
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc(var(--notch) + 8px);
+    right: calc(var(--notch) + 8px);
+    height: 1px;
+    background-image: linear-gradient(90deg, rgb(245 245 247 / 0.22) 50%, transparent 0);
+    background-size: 9px 1px;
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-nuit);
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--color-nuit);
+    color: var(--color-blanc);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: rgb(139 92 246 / 0.5);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 3px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Transitions entre les pages (View Transitions, via <ViewTransition>)
+   ------------------------------------------------------------------ */
+
+/* L'affiche d'une carte devient l'affiche de la page événement */
+::view-transition-group(.morph) {
+  animation-duration: 520ms;
+  animation-timing-function: var(--ease-sortie);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: via-blur;
+}
+@keyframes via-blur {
+  35% {
+    filter: blur(4px);
+  }
+}
+
+/* On avance (ouvrir un événement) : la page part à gauche ; on revient : à droite */
+::view-transition-old(.nav-forward) {
+  --slide-offset: -48px;
+  animation:
+    160ms ease-in both vt-fade reverse,
+    420ms var(--ease-sortie) both vt-slide reverse;
+}
+::view-transition-new(.nav-forward) {
+  --slide-offset: 48px;
+  animation:
+    240ms ease-out 120ms both vt-fade,
+    420ms var(--ease-sortie) both vt-slide;
+}
+::view-transition-old(.nav-back) {
+  --slide-offset: 48px;
+  animation:
+    160ms ease-in both vt-fade reverse,
+    420ms var(--ease-sortie) both vt-slide reverse;
+}
+::view-transition-new(.nav-back) {
+  --slide-offset: -48px;
+  animation:
+    240ms ease-out 120ms both vt-fade,
+    420ms var(--ease-sortie) both vt-slide;
+}
+
+/* Les autres changements de page : un fondu court */
+::view-transition-old(.page-fade) {
+  animation: 140ms ease-in both vt-fade reverse;
+}
+::view-transition-new(.page-fade) {
+  animation: 260ms ease-out 80ms both vt-fade;
+}
+
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes vt-slide {
+  from {
+    translate: var(--slide-offset) 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+/* Le menu reste immobile pendant que le contenu change */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* La page reste cliquable pendant l'animation */
+::view-transition {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
