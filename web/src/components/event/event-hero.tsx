@@ -71,7 +71,7 @@ export function EventHero({ ev }: { ev: EventItem }) {
   const words = ev.title.split(" ");
 
   return (
-    <section ref={ref} className="relative isolate flex min-h-[78svh] items-end overflow-hidden pt-28 pb-12 sm:pb-16">
+    <section ref={ref} className="relative isolate flex min-h-[64svh] items-end overflow-hidden pt-28 pb-10 sm:pb-14">
       <motion.div style={{ y: imgY }} className="absolute inset-0 -z-20">
         {/* Même nom que l'affiche de la carte : elle s'agrandit jusqu'ici */}
         <ViewTransition name={posterName(ev.slug)} share="morph" default="none">

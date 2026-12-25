@@ -99,7 +99,7 @@ async function Manage({ params }: { params: Promise<{ id: string }> }) {
         <StatCard
           label="À te reverser"
           value={`${group(data.revenue - data.commission)} F`}
-          hint={`Après ${Math.round(COMMISSION_RATE * 100)} % de commission (exemple)`}
+          hint={`Après ${Math.round(COMMISSION_RATE * 100)} % de commission`}
         />
       </div>
 

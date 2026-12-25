@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { createPortal } from "react-dom";
 import { categoryLabels, type EventItem } from "@/data/events";
 import { dayNumber, monthShort, price, time, weekdayShort } from "@/lib/format";
-import { site } from "@/lib/site";
+import { todayKey } from "@/lib/site";
 import { EASE, getLenis } from "./providers";
 
 const normalize = (s: string) =>
@@ -58,7 +58,8 @@ export function SearchPalette() {
       fetch("/api/evenements")
         .then((r) => r.json())
         .then((list: EventItem[]) => {
-          cache = list.filter((e) => e.start >= site.today);
+          const today = todayKey();
+          cache = list.filter((e) => e.start >= today);
           setEvents(cache);
         })
         .catch(() => setEvents([]));

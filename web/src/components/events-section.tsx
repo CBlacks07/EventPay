@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion, useInView } from "motion/react";
+import Link from "next/link";
 import { useMemo, useRef } from "react";
 import { filters, matches, type EventItem } from "@/data/events";
 import { EventCard } from "./event-card";
@@ -14,11 +15,17 @@ export function EventsSection({ events }: { events: EventItem[] }) {
   const gridRef = useRef<HTMLUListElement>(null);
   const inView = useInView(gridRef, { once: true, margin: "0px 0px -10% 0px" });
 
-  // Sans filtre : la sélection populaire. Avec filtre ou recherche : tout le catalogue.
+  // Sans filtre : la sélection populaire (s'il y en a assez), sinon tout ce qui arrive.
+  // Avec filtre ou recherche : tout le catalogue.
   const list = useMemo(() => {
-    if (filter === "tout" && !query.trim()) return events.filter((e) => e.popular);
+    if (filter === "tout" && !query.trim()) {
+      const popular = events.filter((e) => e.popular);
+      return popular.length >= 3 ? popular : events.slice(0, 9);
+    }
     return events.filter((e) => matches(e, filter, query));
   }, [events, filter, query]);
+
+  if (events.length === 0) return <EmptyCatalog />;
 
   const reset = () => {
     setFilter("tout");
@@ -26,13 +33,13 @@ export function EventsSection({ events }: { events: EventItem[] }) {
   };
 
   return (
-    <section id="a-l-affiche" className="site-container py-24 sm:py-36">
+    <section id="a-l-affiche" className="site-container section-y">
       <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <RevealLines lines={["À l'affiche"]} className="type-display text-[clamp(3rem,7vw,5.75rem)]" />
           <Reveal delay={0.1}>
             <p className="mt-5 max-w-md text-lg leading-relaxed text-gris">
-              Concerts, soirées, sport ou conférences : tout le mois de décembre, avec le prix d&apos;entrée.
+              Concerts, soirées, sport ou conférences : tout ce qui arrive, avec le prix d&apos;entrée.
             </p>
           </Reveal>
         </div>
@@ -130,6 +137,54 @@ export function EventsSection({ events }: { events: EventItem[] }) {
           </button>
         </div>
       )}
+    </section>
+  );
+}
+
+/** Aucun événement publié pour l'instant : on le dit franchement et on invite les organisateurs */
+function EmptyCatalog() {
+  return (
+    <section id="a-l-affiche" className="site-container section-y">
+      <Reveal>
+        <div className="relative overflow-hidden rounded-[32px] border border-ligne bg-surface px-6 py-14 sm:px-12 sm:py-20">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -top-32 -right-24 size-96 rounded-full bg-violet/25 blur-[110px]"
+          />
+          <div aria-hidden className="pointer-events-none absolute -bottom-40 left-10 size-80 rounded-full bg-cyan/10 blur-[110px]" />
+          <div className="relative grid items-end gap-10 lg:grid-cols-[minmax(0,1fr)_auto]">
+            <div>
+              <p className="inline-flex items-center gap-2 rounded-full bg-cyan/15 px-3 py-1 text-sm font-medium text-cyan">
+                <span className="size-1.5 animate-pulse rounded-full bg-cyan" aria-hidden />
+                Bientôt à l&apos;affiche
+              </p>
+              <h2 className="type-display mt-6 text-[clamp(2.75rem,6vw,5rem)]">
+                Les premiers événements
+                <br />
+                arrivent très vite
+              </h2>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-gris">
+                Concerts, soirées, festivals, matchs : dès qu&apos;un organisateur publie, tu le retrouves ici avec le prix et les
+                places restantes.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/organisateur/connexion"
+                className="rounded-full bg-violet-fort px-6 py-3.5 font-semibold text-white transition-colors duration-300 hover:bg-violet"
+              >
+                Publier un événement
+              </Link>
+              <a
+                href="#comment-ca-marche"
+                className="rounded-full border border-ligne px-6 py-3.5 font-semibold transition-colors duration-300 hover:border-blanc/30"
+              >
+                Comment ça marche
+              </a>
+            </div>
+          </div>
+        </div>
+      </Reveal>
     </section>
   );
 }

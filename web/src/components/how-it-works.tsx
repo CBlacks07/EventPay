@@ -38,38 +38,41 @@ export function HowItWorks() {
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
 
   return (
-    <section id="comment-ca-marche" className="site-container py-24 sm:py-36">
-      <div className="max-w-2xl">
-        <RevealLines
-          lines={["Ton ticket en", "moins d'une minute"]}
-          className="type-display text-[clamp(3rem,7vw,5.75rem)]"
-        />
-        <Reveal delay={0.1}>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-gris">
-            Aucune application à installer : tout se passe dans ton navigateur, sur ton téléphone ou ton ordinateur.
-          </p>
-        </Reveal>
-      </div>
-
-      <div className="mt-16 grid gap-16 lg:mt-8 lg:grid-cols-2 lg:gap-24">
+    <section id="comment-ca-marche" className="site-container section-y">
+      <div className="grid gap-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
         {/* Téléphone qui suit le défilement (ordinateur) */}
         <div className="hidden lg:block">
-          <div className="sticky top-0 flex h-[100svh] items-center justify-center">
+          <div className="sticky top-0 flex h-svh items-center justify-center">
             <Phone step={active} />
           </div>
         </div>
 
-        <div className="relative">
-          {/* Fil de progression */}
-          <div className="absolute top-0 bottom-0 left-[1.15rem] hidden w-px bg-ligne lg:block" aria-hidden>
-            <motion.div style={{ scaleY: progress }} className="h-full w-full origin-top bg-violet" />
+        <div>
+          {/* Le titre ouvre la colonne des étapes : pas de grand vide à côté du téléphone */}
+          <div className="lg:pt-[14svh]">
+            <RevealLines
+              lines={["Ton ticket en", "moins d'une minute"]}
+              className="type-display text-[clamp(3rem,6vw,5.25rem)]"
+            />
+            <Reveal delay={0.1}>
+              <p className="mt-6 max-w-md text-lg leading-relaxed text-gris">
+                Aucune application à installer : tout se passe dans ton navigateur, sur ton téléphone ou ton ordinateur.
+              </p>
+            </Reveal>
           </div>
 
-          <ol ref={stepsRef} className="space-y-16 lg:space-y-0">
-            {steps.map((s, i) => (
-              <Step key={s.title} index={i} active={active === i} onActive={() => setActive(i)} {...s} />
-            ))}
-          </ol>
+          <div className="relative mt-14 lg:mt-6">
+            {/* Fil de progression */}
+            <div className="absolute top-0 bottom-0 left-[1.15rem] hidden w-px bg-ligne lg:block" aria-hidden>
+              <motion.div style={{ scaleY: progress }} className="h-full w-full origin-top bg-violet" />
+            </div>
+
+            <ol ref={stepsRef} className="space-y-16 lg:space-y-0">
+              {steps.map((s, i) => (
+                <Step key={s.title} index={i} active={active === i} onActive={() => setActive(i)} {...s} />
+              ))}
+            </ol>
+          </div>
         </div>
       </div>
     </section>
@@ -97,7 +100,7 @@ function Step({
   }, [centered, onActive]);
 
   return (
-    <li ref={ref} className="lg:flex lg:min-h-[85svh] lg:items-center">
+    <li ref={ref} className="lg:flex lg:min-h-[52svh] lg:items-center">
       <Reveal>
         <div className="flex gap-6 lg:gap-8">
           <span

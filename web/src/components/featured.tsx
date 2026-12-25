@@ -60,7 +60,7 @@ export function Featured({ tiers }: { tiers: Tier[] }) {
         <div className="absolute inset-0 bg-linear-to-r from-nuit/80 to-transparent" />
       </motion.div>
 
-      <div className="site-container grid min-h-[100svh] items-end gap-10 py-24 sm:py-32 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16">
+      <div className="site-container grid min-h-[86svh] items-end gap-10 section-y lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16">
         <div>
           <Reveal>
             <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-blanc/80">

@@ -7,7 +7,6 @@ import Link from "next/link";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { categoryLabels, type EventItem } from "@/data/events";
 import { dayKey, dayNumber, longDate, parts, price, time, weekdayShort } from "@/lib/format";
-import { site } from "@/lib/site";
 import { useEventFilter, type DayFilter } from "./event-filter";
 import { EASE } from "./providers";
 import { Reveal, RevealLines } from "./reveal";
@@ -29,8 +28,8 @@ function windowDays(from: string, count = 9) {
   return out;
 }
 
-function dayTitle(key: string, days: string[]) {
-  if (key === site.today) return "Ce soir";
+function dayTitle(key: string, days: string[], today: string) {
+  if (key === today) return "Ce soir";
   if (key === days[1]) return "Demain";
   const d = longDate(`${key}T00:00`);
   return d.charAt(0).toUpperCase() + d.slice(1);
@@ -42,7 +41,7 @@ export function Agenda({ week }: { week: EventItem[] }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [hovered, setHovered] = useState<EventItem | null>(null);
   const canHover = useSyncExternalStore(subscribeHover, getHover, () => false);
-  const { day, setDay } = useEventFilter();
+  const { today, day, setDay } = useEventFilter();
 
   // Aperçu de l'affiche qui suit le curseur (souris uniquement)
   const x = useMotionValue(0);
@@ -56,7 +55,7 @@ export function Agenda({ week }: { week: EventItem[] }) {
     y.set(e.clientY - rect.top);
   };
 
-  const days = windowDays(site.today);
+  const days = windowDays(today);
   // Le premier week-end de la fenêtre (samedi + dimanche)
   const firstWeekend = days.filter(isWeekend).slice(0, 2);
   const countOn = (key: string) => week.filter((e) => dayKey(e.start) === key).length;
@@ -79,14 +78,14 @@ export function Agenda({ week }: { week: EventItem[] }) {
     { id: "week-end", top: "Ce", main: "week-end", count: week.filter((e) => firstWeekend.includes(dayKey(e.start))).length },
     ...days.map((d) => ({
       id: d,
-      top: d === site.today ? "Ce soir" : weekdayShort(`${d}T00:00`),
+      top: d === today ? "Ce soir" : weekdayShort(`${d}T00:00`),
       main: dayNumber(`${d}T00:00`),
       count: countOn(d),
     })),
   ];
 
   return (
-    <section ref={sectionRef} id="cette-semaine" onMouseMove={canHover ? onMove : undefined} className="relative pt-24 pb-16 sm:pt-36 sm:pb-24">
+    <section ref={sectionRef} id="cette-semaine" onMouseMove={canHover ? onMove : undefined} className="relative section-y">
       <div className="site-container grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
         <div className="lg:sticky lg:top-32 lg:self-start">
           <RevealLines lines={["Cette semaine", "à Lomé"]} className="type-display text-[clamp(3rem,7vw,5.75rem)]" />
@@ -121,7 +120,7 @@ export function Agenda({ week }: { week: EventItem[] }) {
                         <motion.span layoutId="agenda-day-pill" className="absolute inset-0 rounded-2xl bg-blanc" transition={{ type: "spring", stiffness: 420, damping: 34 }} />
                       )}
                       {!active && <span className="absolute inset-0 rounded-2xl border border-ligne" />}
-                      <span className={`relative text-xs ${active ? "text-nuit/70" : c.id === site.today ? "text-cyan" : "text-gris"}`}>{c.top}</span>
+                      <span className={`relative text-xs ${active ? "text-nuit/70" : c.id === today ? "text-cyan" : "text-gris"}`}>{c.top}</span>
                       <span className={`relative ${/^\d+$/.test(c.main) ? "type-display text-2xl leading-tight" : "text-sm font-semibold leading-tight"}`}>{c.main}</span>
                       {/* Un point par sortie (3 max) */}
                       <span className="relative mt-1 flex h-1.5 gap-0.5" aria-label={`${c.count} sortie${c.count > 1 ? "s" : ""}`}>
@@ -148,8 +147,8 @@ export function Agenda({ week }: { week: EventItem[] }) {
                   transition={{ duration: 0.5, ease: EASE }}
                 >
                   <h3 className="flex items-center gap-3 border-b border-ligne pb-3 text-sm font-medium text-gris">
-                    {key === site.today && <span className="size-2 animate-pulse rounded-full bg-cyan" aria-hidden />}
-                    <span className={key === site.today ? "text-cyan" : undefined}>{dayTitle(key, days)}</span>
+                    {key === today && <span className="size-2 animate-pulse rounded-full bg-cyan" aria-hidden />}
+                    <span className={key === today ? "text-cyan" : undefined}>{dayTitle(key, days, today)}</span>
                   </h3>
                   <ul>
                     {list.map((ev) => (

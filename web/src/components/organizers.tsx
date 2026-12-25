@@ -37,7 +37,7 @@ export function Organizers() {
   const photoY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [60, -60]);
 
   return (
-    <section id="organisateurs" className="site-container py-24 sm:py-36">
+    <section id="organisateurs" className="site-container section-y">
       <div className="grid items-center gap-16 lg:grid-cols-2 lg:gap-24">
         <div>
           <RevealLines

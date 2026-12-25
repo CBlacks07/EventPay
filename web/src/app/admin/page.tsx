@@ -42,7 +42,7 @@ async function Overview() {
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard label="Ventes payées" value={`${group(s.revenue)} F`} hint={plural(s.orders, "commande")} />
-        <StatCard label="Commission de la plateforme" value={`${group(s.commission)} F`} hint="5 % (exemple)" />
+        <StatCard label="Commission de la plateforme" value={`${group(s.commission)} F`} hint="5 % des ventes payées" />
         <StatCard
           label="Tickets vendus"
           value={group(s.ticketsSold)}

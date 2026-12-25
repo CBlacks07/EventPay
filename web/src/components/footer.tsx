@@ -56,13 +56,13 @@ export function Footer() {
 
       <div className="site-container flex flex-col gap-2 border-t border-ligne py-6 text-sm text-gris sm:flex-row sm:justify-between">
         <p>© 2026 {site.name}. Fait à Lomé.</p>
-        <p>Maquette : les événements affichés sont fictifs.</p>
+        <p>Paiement par Flooz, Mixx by Yas ou carte bancaire.</p>
       </div>
 
       {/* Le nom en très grand, coupé par le bas de la page */}
       <p
         aria-hidden
-        className="type-display pointer-events-none -mb-[0.18em] select-none text-center text-[34vw] leading-[0.8] text-surface"
+        className="type-display pointer-events-none -mb-[0.18em] select-none text-center text-[30vw] leading-[0.8] text-surface/80"
       >
         {site.name}
       </p>

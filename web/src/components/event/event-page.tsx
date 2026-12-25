@@ -21,7 +21,7 @@ export function EventPage({ ev, details, related }: { ev: EventItem; details: Ev
     <main>
         <EventHero ev={ev} />
 
-        <div className="site-container grid gap-14 py-16 sm:py-24 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-20">
+        <div className="site-container grid gap-14 pt-10 pb-20 sm:pt-14 sm:pb-24 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-20">
           <div className="space-y-16 sm:space-y-20">
             <section>
               <RevealLines lines={["C'est quoi ?"]} className="type-display text-4xl sm:text-5xl" />

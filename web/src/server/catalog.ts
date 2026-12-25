@@ -1,8 +1,9 @@
 import { and, asc, count, eq, inArray, ne, type SQL } from "drizzle-orm";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { getDb, schema } from "@/db";
 import type { EventDetails, Tier } from "@/data/event-details";
 import type { Category, EventItem } from "@/data/events";
+import { addDays, todayKey } from "@/lib/site";
 
 // Lecture du catalogue depuis la base.
 // Les fonctions « publiques » sont mises en cache (pages rapides) et
@@ -76,6 +77,20 @@ export async function listPublishedEvents(): Promise<EventItem[]> {
   cacheTag(EVENTS_TAG);
   const list = await loadEvents(eq(schema.events.status, "published"));
   return list.map(({ row, tiers }) => toItem(row, tiers));
+}
+
+/**
+ * Ce que montre l'accueil : les événements à venir et ceux des 9 prochains jours.
+ * Recalculé au moins chaque heure, pour suivre la date du jour.
+ */
+export async function getHomeData() {
+  "use cache";
+  cacheTag(EVENTS_TAG);
+  cacheLife("hours");
+  const today = todayKey();
+  const upcoming = (await listPublishedEvents()).filter((e) => e.start >= today);
+  const end = addDays(today, 9);
+  return { today, upcoming, week: upcoming.filter((e) => e.start < end) };
 }
 
 /** Un événement publié avec ses détails et la disponibilité de ses tarifs */

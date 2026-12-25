@@ -7,15 +7,15 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { EventItem } from "@/data/events";
 import { dayNumber, monthShort, price, time, weekdayShort } from "@/lib/format";
-import { site } from "@/lib/site";
 import { StockBadge } from "./event-card";
+import { useEventFilter } from "./event-filter";
 import { EASE } from "./providers";
 
 const ROTATE_EVERY = 5200;
 
-function when(ev: EventItem) {
+function when(ev: EventItem, today: string) {
   const day = ev.start.slice(0, 10);
-  if (day === site.today) return `Ce soir, ${time(ev.start)}`;
+  if (day === today) return `Ce soir, ${time(ev.start)}`;
   return `${weekdayShort(ev.start)} ${dayNumber(ev.start)} ${monthShort(ev.start)}, ${time(ev.start)}`;
 }
 
@@ -25,6 +25,7 @@ function when(ev: EventItem) {
  */
 export function TicketStack({ events }: { events: EventItem[] }) {
   const reduce = useReducedMotion();
+  const { today } = useEventFilter();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -96,7 +97,7 @@ export function TicketStack({ events }: { events: EventItem[] }) {
                       <div className="absolute inset-0 bg-linear-to-t from-nuit/75 to-transparent" />
                       <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-nuit/70 px-3 py-1 text-xs font-medium backdrop-blur">
                         <span className="size-1.5 animate-pulse rounded-full bg-cyan" aria-hidden />
-                        {when(ev)}
+                        {when(ev, today)}
                       </span>
                       <StockBadge ev={ev} className="absolute right-3 bottom-3" />
                     </div>

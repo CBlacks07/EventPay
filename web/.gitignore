@@ -45,3 +45,4 @@ next-env.d.ts
 
 # exemple de configuration (sans valeurs) : versionné
 !.env.example
+!.env.development

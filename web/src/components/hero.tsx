@@ -7,16 +7,15 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import type { EventItem } from "@/data/events";
 import { time } from "@/lib/format";
-import { site } from "@/lib/site";
 import { useEventFilter } from "./event-filter";
 import { EASE, scrollToId } from "./providers";
 import { TicketStack } from "./ticket-stack";
 
 export function Hero({ next }: { next: EventItem[] }) {
-  const tonight = next.find((e) => e.start.startsWith(site.today));
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
-  const { setQuery, setFilter, setDay } = useEventFilter();
+  const { today, setQuery, setFilter, setDay } = useEventFilter();
+  const tonight = next.find((e) => e.start.startsWith(today));
   const [q, setQ] = useState("");
 
   // Parallaxe : la photo glisse moins vite que le texte en quittant le hero
@@ -62,7 +61,7 @@ export function Hero({ next }: { next: EventItem[] }) {
 
       <motion.div
         style={{ y: contentY, opacity: contentOpacity }}
-        className="site-container grid items-end gap-12 lg:grid-cols-[minmax(0,1fr)_auto]"
+        className="site-container grid grid-cols-[minmax(0,1fr)] items-end gap-12 lg:grid-cols-[minmax(0,1fr)_auto]"
       >
         <div className="max-w-3xl">
           <h1 className="type-display text-[clamp(3.75rem,min(19vw,20svh),10rem)]">
@@ -90,6 +89,30 @@ export function Hero({ next }: { next: EventItem[] }) {
             affichés. Pas besoin de compte pour regarder.
           </motion.p>
 
+          {next.length === 0 ? (
+            /* Catalogue encore vide : on invite plutôt qu'une recherche qui ne trouverait rien */
+            <motion.div
+              className="mt-8 flex flex-wrap gap-3"
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, ease: EASE, delay: 0.95 }}
+            >
+              <Link
+                href="/organisateur/connexion"
+                className="rounded-full bg-violet-fort px-6 py-3.5 font-semibold text-white transition-colors duration-300 hover:bg-violet"
+              >
+                Publier un événement
+              </Link>
+              <button
+                type="button"
+                onClick={() => scrollToId("comment-ca-marche")}
+                className="rounded-full border border-ligne bg-nuit/40 px-6 py-3.5 font-semibold backdrop-blur transition-colors duration-300 hover:border-blanc/30"
+              >
+                Comment ça marche
+              </button>
+            </motion.div>
+          ) : (
+          <>
           <motion.form
             role="search"
             onSubmit={search}
@@ -126,7 +149,7 @@ export function Hero({ next }: { next: EventItem[] }) {
           >
             <QuickChip
               onClick={() => {
-                setDay(site.today);
+                setDay(today);
                 scrollToId("cette-semaine");
               }}
             >
@@ -150,6 +173,8 @@ export function Hero({ next }: { next: EventItem[] }) {
               Gratuit
             </QuickChip>
           </motion.div>
+          </>
+          )}
 
           {/* Sur mobile, la pile de tickets laisse place à un raccourci vers la sortie du soir */}
           {tonight && (

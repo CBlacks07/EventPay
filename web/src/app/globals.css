@@ -44,6 +44,17 @@
   }
 }
 
+/* Espacement vertical commun à toutes les sections de page */
+@utility section-y {
+  padding-block: 4.5rem;
+  @media (width >= 640px) {
+    padding-block: 6rem;
+  }
+  @media (width >= 1024px) {
+    padding-block: 7.5rem;
+  }
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar {
