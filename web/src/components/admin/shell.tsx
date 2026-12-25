@@ -30,7 +30,9 @@ export function AdminShell({ active, name, children }: { active?: string; name?:
           </div>
           {name && (
             <div className="flex items-center gap-4">
-              <p className="hidden text-sm sm:block">{name}</p>
+              <Link href="/admin/mot-de-passe" className="hidden text-sm hover:text-violet sm:block" title="Changer mon mot de passe">
+                {name}
+              </Link>
               <form action={adminSignOut}>
                 <button type="submit" className="inline-flex items-center gap-2 rounded-full border border-ligne px-4 py-2 text-sm hover:border-blanc/30">
                   <LogOut className="size-4" aria-hidden />

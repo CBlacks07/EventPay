@@ -43,6 +43,27 @@ export async function adminSignIn(input: { email: string; password: string }): P
   return { ok: true };
 }
 
+/** L'admin connecté change son propre mot de passe (les autres sessions sont fermées) */
+export async function changeAdminPassword(input: { current: string; next: string; confirm: string }): Promise<Result> {
+  const a = await admin();
+  const next = String(input.next ?? "");
+  if (next.length < 12) return { ok: false, error: "Le nouveau mot de passe doit faire au moins 12 caractères." };
+  if (next !== input.confirm) return { ok: false, error: "Les deux nouveaux mots de passe ne sont pas identiques." };
+  const db = await getDb();
+  const row = await db.query.admins.findFirst({ where: eq(schema.admins.id, a.id) });
+  if (!row || !(await verifyPassword(String(input.current ?? ""), row.passwordHash))) {
+    await new Promise((r) => setTimeout(r, 700));
+    return { ok: false, error: "Le mot de passe actuel est incorrect." };
+  }
+  if (await verifyPassword(next, row.passwordHash)) return { ok: false, error: "Choisis un mot de passe différent de l'actuel." };
+  await db.update(schema.admins).set({ passwordHash: await hashPassword(next) }).where(eq(schema.admins.id, a.id));
+  // On ferme les autres sessions, puis on rouvre celle-ci
+  await db.delete(schema.adminSessions).where(eq(schema.adminSessions.adminId, a.id));
+  await openAdminSession(a.id);
+  await audit(a.id, "Mot de passe admin changé", a.email);
+  return { ok: true };
+}
+
 export async function adminSignOut() {
   await closeAdminSession();
   redirect("/admin/connexion");

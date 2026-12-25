@@ -16,10 +16,17 @@ const emailFor = (name: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "")}@example.com`;
 
-/** Premier démarrage : crée le premier admin (si configuré) et le catalogue d'exemple */
+/**
+ * Les événements d'exemple ne sont créés qu'en développement (ou si
+ * SEED_SAMPLE_EVENTS=true) : en production, le site démarre avec un catalogue vide.
+ */
+const withSamples = process.env.NODE_ENV === "development" || process.env.SEED_SAMPLE_EVENTS === "true";
+
+/** Premier démarrage : crée le premier admin (si configuré) et, en développement, le catalogue d'exemple */
 export async function seedIfEmpty(db: NodePgDatabase<typeof schema>) {
   try {
     await seedAdmin(db);
+    if (!withSamples) return;
     const [{ n }] = await db.select({ n: count() }).from(schema.events);
     if (n === 0) await seed(db);
   } catch (err) {
